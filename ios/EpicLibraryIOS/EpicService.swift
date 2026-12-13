@@ -1,12 +1,9 @@
 import Foundation
 
 enum EpicService {
-    private static let clientID = "34a02cf8f4414e29b15921876da36f9a"
-    // Supply the OAuth client secret through the ignored local Secrets.xcconfig.
+    private static let clientID = Bundle.main.object(forInfoDictionaryKey: "EPIC_CLIENT_ID") as? String ?? ""
+    private static let tokenProxyURL = Bundle.main.object(forInfoDictionaryKey: "EPIC_TOKEN_PROXY_URL") as? String ?? ""
     // User session tokens are never stored here; they live in the iOS Keychain.
-    private static var clientSecret: String {
-        Bundle.main.object(forInfoDictionaryKey: "EPIC_CLIENT_SECRET") as? String ?? ""
-    }
     private static let oauthHost = "https://account-public-service-prod03.ol.epicgames.com"
     private static let libraryURL = "https://library-service.live.use1a.on.epicgames.com/library/api/public/items"
     private static let playtimeURL = "https://library-service.live.use1a.on.epicgames.com/library/api/public/playtime/account"
@@ -163,13 +160,13 @@ enum EpicService {
     }
 
     private static func requestToken(fields: [String: String]) async throws -> EpicSession {
-        guard !clientID.isEmpty, !clientSecret.isEmpty else { throw EpicLibraryError.missingCredentials }
-        let url = URL(string: "\(oauthHost)/account/api/oauth/token")!
+        guard !clientID.isEmpty,
+              let url = URL(string: tokenProxyURL),
+              url.scheme == "https" else { throw EpicLibraryError.missingCredentials }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        let credentials = Data("\(clientID):\(clientSecret)".utf8).base64EncodedString()
-        request.setValue("Basic \(credentials)", forHTTPHeaderField: "Authorization")
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.httpBody = formBody(fields)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw EpicLibraryError.invalidResponse }
