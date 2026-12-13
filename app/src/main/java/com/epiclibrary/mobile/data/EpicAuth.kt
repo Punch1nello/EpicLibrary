@@ -3,7 +3,6 @@ package com.epiclibrary.mobile.data
 import com.epiclibrary.mobile.BuildConfig
 
 import android.net.Uri
-import okhttp3.Credentials
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -19,8 +18,9 @@ class EpicAuth(
     private val client: OkHttpClient = OkHttpClient()
 ) {
     companion object {
-        private const val CLIENT_ID = "34a02cf8f4414e29b15921876da36f9a"
+        private const val CLIENT_ID = BuildConfig.EPIC_CLIENT_ID
         private const val OAUTH_HOST = "https://account-public-service-prod03.ol.epicgames.com"
+        private const val TOKEN_PROXY_URL = BuildConfig.EPIC_TOKEN_PROXY_URL
         private const val AUTHORIZE_REDIRECT =
             "https://www.epicgames.com/id/api/redirect?clientId=$CLIENT_ID&responseType=code"
         private const val USER_AGENT = "EpicLibraryMobile/0.2"
@@ -66,10 +66,13 @@ class EpicAuth(
     }
 
     private suspend fun requestToken(form: FormBody): EpicToken {
+        if (TOKEN_PROXY_URL.isBlank()) {
+            throw EpicAuthException(statusCode = 503, refreshRejected = false)
+        }
         val request = Request.Builder()
-            .url("$OAUTH_HOST/account/api/oauth/token")
-            .header("Authorization", Credentials.basic(CLIENT_ID, BuildConfig.EPIC_CLIENT_SECRET))
+            .url(TOKEN_PROXY_URL)
             .header("User-Agent", USER_AGENT)
+            .header("Accept", "application/json")
             .post(form)
             .build()
         val response = client.newCall(request).execute()
