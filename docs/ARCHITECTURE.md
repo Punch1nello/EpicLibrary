@@ -21,7 +21,7 @@
 
 İki uygulama da kullanıcının Epic parolasını istemez. Kullanıcı Epic'in giriş sayfasında kimlik doğrular ve tek kullanımlık kodu uygulamaya girer. Android oturumu Android Keystore, iOS oturumu Keychain ile cihazda korunur. Mağazanın web çerezleri ayrı bir web oturumudur.
 
-OAuth istemci değeri derleme sırasında Android Gradle özelliği/ortam değişkeni veya iOS Secrets.xcconfig üzerinden verilir. Gerçek yapılandırma dosyaları Git tarafından yok sayılır. Bu yöntem değerin kaynak deposuna eklenmesini önler; mobil uygulamaya gömülen değer derlenmiş paketten çıkarılabilir.
+Mobil uygulamalarda yalnızca herkese açık OAuth istemci kimliği ve token vekil sunucusunun HTTPS adresi bulunur. Epic istemci sırrı Cloudflare Worker'ın gizli ayarında tutulur. Android bu iki herkese açık değeri Gradle özelliği/ortam değişkeninden; iOS yok sayılan `Local.xcconfig` dosyasından alır. Kullanıcı oturum belirteçleri uygulamanın şifreli Android Keystore/Apple Keychain deposunda tutulur.
 
 ## Epic servis sınırları
 
