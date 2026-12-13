@@ -57,26 +57,21 @@ Beş arayüz dili ve Sistem/Açık/Koyu tema seçilebilir. Ayarlar sayfası uygu
 | Android | Kotlin, Jetpack Compose | Android APK GitHub Release varlığı olarak yayımlanır. Sürüm manifesti yeni APK'yı işaret eder. APK'yı yüklemek için Android'in kurulum izni gerekir. |
 | iOS | SwiftUI, Xcode projesi | Xcode projesini derlemek için Mac ve Xcode gerekir. İmzalı IPA için Apple imzalama ve dağıtım kurulumu gerekir. |
 
-## Android'i derleme
+## Android'i derleme ve giriş servisi
 
-Android Studio, Android SDK 37 ve JDK 25 gerekir. Gradle Wrapper projededir:
-
-```bash
-./gradlew assembleDebug
-```
-
-Epic OAuth istemci sırrını kaynak dosyalara veya GitHub deposuna koyma. Yerel derleme için `EPIC_CLIENT_SECRET` ortam değişkenini kullan. GitHub Actions'tan APK üretmek için değeri depo ayarlarında Actions secret olarak `EPIC_CLIENT_SECRET` adıyla tanımla. OAuth istemci sırrının uygulama paketinden çıkarılabileceğini unutma.
+Android APK'sı Epic istemci sırrını içermez. Android ve iOS'ta token değişimi ve yenileme, `worker/` dizinindeki Cloudflare Worker üzerinden yapılır. Worker kurulumu ve gerekli uygulama ayarları [güncelleme ve güvenli giriş yönergelerinde](docs/UPDATE_SERVER_SETUP.md) bulunur. İlk APK'yı üretmeden önce Worker'ın `/v1/token` adresi `EPIC_TOKEN_PROXY_URL` Actions değişkenine eklenmelidir.
 
 ## iOS'u derleme
 
-Mac'te Xcode ile `ios/EpicLibraryIOS.xcodeproj` projesini aç. Yerel `Secrets.xcconfig` dosyasını `Secrets.xcconfig.example` dosyasından oluşturup Epic OAuth değerini yerel yapılandırmaya ekle. Gerçek gizli dosya `.gitignore` içindedir ve depoya eklenmez. Daha fazla bilgi için [iOS yönergelerine](ios/README.md) bak.
+Mac'te Xcode ile `ios/EpicLibraryIOS.xcodeproj` projesini aç. `ios/EpicLibraryIOS/Local.xcconfig` dosyasında Worker'ın `/v1/token` adresini `EPIC_TOKEN_PROXY_URL` olarak tanımla. İstemci sırrını uygulamaya koyma. Daha fazla bilgi için [iOS yönergelerine](ios/README.md) bak.
 
 ## Kaynak yapısı
 
 - `app/`: Android uygulaması, Epic API bağlantısı, oturum ve güncelleme denetimi.
 - `ios/`: SwiftUI uygulaması ve Xcode projesi.
 - `docs/assets/`: hesaba bağlı olmayan temsili uygulama çizimleri.
-- `.github/workflows/`: Android APK yayınlama manifestini güncelleyen otomasyon.
+- `worker/`: Epic token işlemlerini sunucu tarafında yapan Worker.
+- `.github/workflows/`: Android APK'sını Release'e yükleyen ve sürüm manifestini güncelleyen otomasyon.
 
 ## Bilinen sınırlar
 
