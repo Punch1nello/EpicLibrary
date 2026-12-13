@@ -29,7 +29,7 @@ Android ve iOS uygulamaları Epic'in istemci sırrını içermez. `worker/` içi
 2. Cloudflare'da **Workers & Pages → Create application → Connect to Git** yoluyla `Punch1nello/EpicLibrary` deposunu bağla. Worker projesi için kök dizini `worker`, dağıtım komutunu `npx wrangler deploy` olarak ayarla.
 3. Worker dağıtıldıktan sonra **Settings → Variables and Secrets** bölümünde `EPIC_CLIENT_SECRET` adında **Secret** ekle. Değeri yalnızca bu Cloudflare alanına yapıştırıp **Deploy** düğmesine bas. `EPIC_CLIENT_ID` Worker yapılandırmasında herkese açık olarak tanımlıdır.
 4. Worker adresinin sonuna `/health` ekleyip `{"status":"ok"}` yanıtını doğrula. Uygulama token adresi aynı Worker adresinin sonuna `/v1/token` eklenerek oluşur.
-5. GitHub'da **EpicLibrary → Settings → Secrets and variables → Actions → Variables** bölümünde yalnızca `EPIC_TOKEN_PROXY_URL` değişkenini oluştur. Değer, Worker'ın `/v1/token` ile biten HTTPS adresidir. Epic sırrı GitHub'a eklenmez.
+5. Worker'ın herkese açık `/v1/token` adresini `gradle.properties` dosyasındaki `epicTokenProxyUrl=` satırının sağına ekle. iOS derlemesi için aynı adresi yok sayılan `ios/EpicLibraryIOS/Local.xcconfig` dosyasında `EPIC_TOKEN_PROXY_URL` olarak kullan. Bu URL sır değildir; Epic istemci sırrını GitHub'a ekleme.
 6. **Actions → Build Android APK → Run workflow** yolundan `main` dalında çalıştır. Başarılı işlem, APK'yı ve güncel kaynak arşivini Android v1.0 sürümüne ekler.
 
 Cloudflare, secret değerini Worker ortamında saklar; bu değer uygulama paketine veya kaynak koda girmez. `.dev.vars` yalnızca yerel Worker geliştirmesi içindir ve Git tarafından yok sayılır.
