@@ -1,6 +1,7 @@
 name: Refresh source release archives
 
 on:
+  create:
   workflow_dispatch:
     inputs:
       platform:
@@ -21,6 +22,7 @@ permissions:
 
 jobs:
   refresh:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'refresh/source-archives-v1.0')
     runs-on: ubuntu-latest
     steps:
       - name: Check out current source
@@ -28,39 +30,50 @@ jobs:
         with:
           ref: main
 
-      - name: Package and replace the release source archive
+      - name: Package and replace release source archives
         env:
           GH_TOKEN: ${{ github.token }}
-          PLATFORM: ${{ inputs.platform }}
-          VERSION: ${{ inputs.version }}
+          PLATFORM: ${{ github.event_name == 'workflow_dispatch' && inputs.platform || 'both' }}
+          VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '1.0' }}
         run: |
           set -euo pipefail
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Version must look like 1.0 or 1.0.1."
             exit 1
           fi
-          tag="${PLATFORM}-v${VERSION}"
-          if [[ "$PLATFORM" == "android" ]]; then
-            archive="EpicLibrary-Android-v${VERSION}-Source.zip"
-            title="EpicLibrary Android v${VERSION} — Kaynak kodu"
-            zip -qr "$archive" README.md .gitignore app build.gradle.kts settings.gradle.kts \
-              gradle.properties gradle gradlew gradlew.bat updates.json worker ios docs \
-              .github/workflows
-            apk_count="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[] | select(.name | endswith(".apk"))] | length')"
-            if [[ "$apk_count" -gt 0 ]]; then
-              notes="Android APK'sı ve güncel kaynak arşivi. Epic giriş tokenları sunucu tarafındaki güvenli vekil üzerinden alınır."
-            else
-              notes="Android kaynakları ve güvenli token vekil sunucusu. APK henüz yayımlanmadı."
-            fi
+          if [[ "$PLATFORM" == "both" ]]; then
+            platforms=(android ios)
+          elif [[ "$PLATFORM" == "android" || "$PLATFORM" == "ios" ]]; then
+            platforms=("$PLATFORM")
           else
-            archive="EpicLibrary-iOS-v${VERSION}-Source.zip"
-            title="EpicLibrary iOS v${VERSION} — Kaynak kodu"
-            zip -qr "$archive" README.md .gitignore ios worker docs
-            notes="iOS SwiftUI kaynakları ve güvenli token vekil sunucusu. İmzalı IPA bu kaynak arşivine dahil değildir."
+            echo "::error::Unsupported platform."
+            exit 1
           fi
 
-          gh release upload "$tag" "$archive" --repo "$GITHUB_REPOSITORY" --clobber
-          printf '%s\n' "$notes" > "$RUNNER_TEMP/release-notes.md"
-          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" \
-            --title "$title" --notes-file "$RUNNER_TEMP/release-notes.md"
+          for platform in "${platforms[@]}"; do
+            tag="${platform}-v${VERSION}"
+            if [[ "$platform" == "android" ]]; then
+              archive="EpicLibrary-Android-v${VERSION}-Source.zip"
+              title="EpicLibrary Android v${VERSION} — Kaynak kodu"
+              zip -qr "$archive" README.md .gitignore app build.gradle.kts settings.gradle.kts \
+                gradle.properties gradle gradlew gradlew.bat updates.json worker ios docs \
+                .github/workflows
+              apk_count="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[] | select(.name | endswith(".apk"))] | length')"
+              if [[ "$apk_count" -gt 0 ]]; then
+                notes="Android APK'sı ve güncel kaynak arşivi. Epic giriş tokenları sunucu tarafındaki güvenli vekil üzerinden alınır."
+              else
+                notes="Android kaynakları ve güvenli token vekil sunucusu. APK henüz yayımlanmadı."
+              fi
+            else
+              archive="EpicLibrary-iOS-v${VERSION}-Source.zip"
+              title="EpicLibrary iOS v${VERSION} — Kaynak kodu"
+              zip -qr "$archive" README.md .gitignore ios worker docs
+              notes="iOS SwiftUI kaynakları ve güvenli token vekil sunucusu. İmzalı IPA bu kaynak arşivine dahil değildir."
+            fi
+
+            gh release upload "$tag" "$archive" --repo "$GITHUB_REPOSITORY" --clobber
+            printf '%s\n' "$notes" > "$RUNNER_TEMP/release-notes.md"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" \
+              --title "$title" --notes-file "$RUNNER_TEMP/release-notes.md"
+          done
 
