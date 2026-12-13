@@ -15,7 +15,11 @@ val escapedEpicTokenProxyUrl = epicTokenProxyUrl.replace("\\", "\\\\").replace("
 
 android {
     namespace = "com.epiclibrary.mobile"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
 
     defaultConfig {
         applicationId = "com.epiclibrary.mobile"
