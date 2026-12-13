@@ -1,0 +1,62 @@
+name: Create platform source release
+
+on:
+  create:
+
+permissions:
+  contents: write
+
+jobs:
+  source-release:
+    if: github.event.ref_type == 'branch' && startsWith(github.event.ref, 'release/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the requested source snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.ref }}
+
+      - name: Package and publish platform source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BRANCH: ${{ github.event.ref }}
+          TARGET_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tag="${RELEASE_BRANCH#release/}"
+          notes_file="${RUNNER_TEMP}/release-notes.md"
+
+          case "$tag" in
+            android-v*)
+              version="${tag#android-v}"
+              archive="EpicLibrary-Android-v${version}-Source.zip"
+              title="EpicLibrary Android v${version} — Kaynak kodu"
+              zip -r "$archive" README.md .gitignore app build.gradle.kts settings.gradle.kts gradle.properties gradle gradlew gradlew.bat updates.json .github/workflows/build-apk.yml .github/workflows/update-manifest.yml docs/UPDATE_SERVER_SETUP.md
+              cat > "$notes_file" <<EOF
+          EpicLibrary Android v${version} kaynak sürümü.
+
+          Bu sürüm, Android uygulamasının temiz kaynak kodu arşivini içerir. APK eklenmedi. APK dağıtımı için Epic OAuth Actions sırrı ve sabit imzalama anahtarıyla derleme gerekir.
+          EOF
+              ;;
+            ios-v*)
+              version="${tag#ios-v}"
+              archive="EpicLibrary-iOS-v${version}-Source.zip"
+              title="EpicLibrary iOS v${version} — Kaynak kodu"
+              zip -r "$archive" README.md .gitignore ios docs/assets
+              cat > "$notes_file" <<EOF
+          EpicLibrary iOS v${version} kaynak sürümü.
+
+          Bu sürüm, SwiftUI ve Xcode proje kaynaklarını içerir. İmzalı IPA eklenmedi; iPhone'a dağıtım için Mac/Xcode ve Apple imzalama gerekir.
+          EOF
+              ;;
+            *)
+              echo "Unsupported source release branch: ${RELEASE_BRANCH}" >&2
+              exit 1
+              ;;
+          esac
+
+          gh release create "$tag" "$archive" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$TARGET_COMMIT" \
+            --title "$title" \
+            --notes-file "$notes_file"
