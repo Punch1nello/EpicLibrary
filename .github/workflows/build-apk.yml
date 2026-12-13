@@ -1,17 +1,21 @@
 name: Build Android APK
 
 on:
+  create:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'create' && github.event.ref_type == 'branch' && github.event.ref == 'apk-build/android-v1.0')
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'create' && github.event.ref || github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -22,24 +26,41 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Build APK
+      - name: Build installable APK
         env:
-          EPIC_CLIENT_SECRET: ${{ secrets.EPIC_CLIENT_SECRET }}
+          EPIC_TOKEN_PROXY_URL: ${{ vars.EPIC_TOKEN_PROXY_URL }}
         run: |
-          if [[ -z "${EPIC_CLIENT_SECRET:-}" ]]; then
-            echo "::error::The repository Actions secret EPIC_CLIENT_SECRET is required to build a working sign-in flow."
+          set -euo pipefail
+          if [[ -z "${EPIC_TOKEN_PROXY_URL:-}" ]]; then
+            echo "::error::Configure EPIC_TOKEN_PROXY_URL in repository Actions variables first."
             exit 1
           fi
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon -PepicTokenProxyUrl="$EPIC_TOKEN_PROXY_URL" assembleDebug
 
-      - name: Prepare APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk EpicLibrary-v1.0.apk
+      - name: Refresh the Android source archive
+        run: |
+          set -euo pipefail
+          zip -qr EpicLibrary-Android-v1.0-Source.zip \
+            README.md .gitignore app build.gradle.kts settings.gradle.kts \
+            gradle.properties gradle gradlew gradlew.bat updates.json worker \
+            ios docs .github/workflows
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: EpicLibrary-v1.0-APK
-          path: EpicLibrary-v1.0.apk
-          if-no-files-found: error
-          retention-days: 7
+      - name: Add APK and current source to Android v1.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset="EpicLibrary-Android-v1.0.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$asset"
+          gh release upload android-v1.0 "$asset" EpicLibrary-Android-v1.0-Source.zip \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          EpicLibrary Android v1.0.
+
+          APK Android cihazlara kurulabilir. Epic girişinde uygulamanın içine istemci sırrı eklenmez; token değişimi sunucu tarafındaki güvenli vekil üzerinden yapılır.
+          EOF
+          gh release edit android-v1.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "EpicLibrary Android v1.0" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
