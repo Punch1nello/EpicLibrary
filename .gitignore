@@ -15,4 +15,5 @@ xcuserdata/
 *.p12
 keystore.properties
 signing.properties
-/ios/EpicLibraryIOS/Secrets.xcconfig
+/ios/EpicLibraryIOS/Local.xcconfig
+/worker/.dev.vars
