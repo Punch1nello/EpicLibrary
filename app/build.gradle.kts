@@ -5,9 +5,13 @@ plugins {
 
 val updateManifestUrl = providers.gradleProperty("epicUpdateManifestUrl").orNull.orEmpty()
 val escapedUpdateManifestUrl = updateManifestUrl.replace("\\", "\\\\").replace("\"", "\\\"")
-val epicOAuthClientSecret = providers.gradleProperty("epicOAuthClientSecret")
-    .orElse(providers.environmentVariable("EPIC_CLIENT_SECRET")).orNull.orEmpty()
-val escapedEpicOAuthClientSecret = epicOAuthClientSecret.replace("\\", "\\\\").replace("\"", "\\\"")
+val epicClientId = providers.gradleProperty("epicClientId")
+    .orElse(providers.environmentVariable("EPIC_CLIENT_ID"))
+    .orElse("34a02cf8f4414e29b15921876da36f9a").get()
+val escapedEpicClientId = epicClientId.replace("\\", "\\\\").replace("\"", "\\\"")
+val epicTokenProxyUrl = providers.gradleProperty("epicTokenProxyUrl")
+    .orElse(providers.environmentVariable("EPIC_TOKEN_PROXY_URL")).orNull.orEmpty()
+val escapedEpicTokenProxyUrl = epicTokenProxyUrl.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.epiclibrary.mobile"
@@ -20,7 +24,8 @@ android {
         versionCode = 32
         versionName = "1.0"
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$escapedUpdateManifestUrl\"")
-        buildConfigField("String", "EPIC_CLIENT_SECRET", "\"$escapedEpicOAuthClientSecret\"")
+        buildConfigField("String", "EPIC_CLIENT_ID", "\"$escapedEpicClientId\"")
+        buildConfigField("String", "EPIC_TOKEN_PROXY_URL", "\"$escapedEpicTokenProxyUrl\"")
     }
 
     buildFeatures {
