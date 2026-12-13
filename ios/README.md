@@ -6,8 +6,8 @@ Kütüphane; oyun/araç ayrımı, arama, koleksiyonlar, oyunlarda oynanma ve son
 
 ## Xcode ile derleme
 
-1. Mac'te Xcode'u kur ve EpicLibraryIOS.xcodeproj dosyasını aç.
-2. EpicLibraryIOS/Secrets.xcconfig.example dosyasını aynı klasörde Secrets.xcconfig adıyla kopyala; EPIC_CLIENT_SECRET değerini yerel dosyada ayarla. Gerçek dosya Git tarafından yok sayılır.
+1. Mac'te Xcode'u kur ve `EpicLibraryIOS.xcodeproj` dosyasını aç.
+2. `EpicLibraryIOS/Local.xcconfig` dosyasını oluştur ve dağıtılmış Worker'ın tam `/v1/token` adresini `EPIC_TOKEN_PROXY_URL` olarak ekle. İstemci kimliği yapılandırmada hazırdır. Bu dosya Git tarafından yok sayılır. Epic istemci sırrını bu dosyaya veya uygulamaya ekleme; sırrı Worker'ın gizli ayarında tut. Worker kurulum adımları için `docs/UPDATE_SERVER_SETUP.md` dosyasına bak.
 3. Xcode'da EpicLibraryIOS hedefinin Signing & Capabilities bölümünde Apple geliştirme ekibini seç.
 4. Bir iPhone veya iOS Simulator seçip Run düğmesine bas.
 5. İlk açılışta Epic giriş sayfasını aç, tek kullanımlık yetkilendirme kodunu uygulamaya gir ve hesabı bağla.
