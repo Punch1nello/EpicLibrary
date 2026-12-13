@@ -59,7 +59,7 @@ Beş arayüz dili ve Sistem/Açık/Koyu tema seçilebilir. Ayarlar sayfası uygu
 
 ## Android'i derleme ve giriş servisi
 
-Android APK'sı Epic istemci sırrını içermez. Android ve iOS'ta token değişimi ve yenileme, `worker/` dizinindeki Cloudflare Worker üzerinden yapılır. Worker kurulumu ve gerekli uygulama ayarları [güncelleme ve güvenli giriş yönergelerinde](docs/UPDATE_SERVER_SETUP.md) bulunur. İlk APK'yı üretmeden önce Worker'ın `/v1/token` adresi `EPIC_TOKEN_PROXY_URL` Actions değişkenine eklenmelidir.
+Android APK'sı Epic istemci sırrını içermez. Android ve iOS'ta token değişimi ve yenileme, `worker/` dizinindeki Cloudflare Worker üzerinden yapılır. Worker kurulumu ve gerekli uygulama ayarları [güncelleme ve güvenli giriş yönergelerinde](docs/UPDATE_SERVER_SETUP.md) bulunur. Worker'ın herkese açık `/v1/token` adresi Android `gradle.properties` ve iOS `Local.xcconfig` ayarlarına yazılır.
 
 ## iOS'u derleme
 
