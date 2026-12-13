@@ -1,4 +1,4 @@
-# Android uygulama içi güncelleme
+# Android güncelleme ve güvenli giriş
 
 Android sürümü herkese açık HTTPS manifestini okur, daha yeni versionCode varsa APK'yı indirir, SHA-256 değerini kontrol eder ve Android kurulum onay ekranını açar.
 
@@ -19,6 +19,25 @@ APK'nın imza anahtarı değişirse Android mevcut uygulamanın üzerine güncel
 
 Android'in kullandığı manifest URL'si gradle.properties içindeki epicUpdateManifestUrl ile ayarlanır. Bu proje `https://raw.githubusercontent.com/Punch1nello/EpicLibrary/main/updates.json` adresini kullanır. Depo adresi veya varsayılan dal değişirse adresi güncelleyip APK'yı yeniden derle.
 
-## OAuth derleme ayarı
+## Epic giriş vekil sunucusu
 
-Android için epicOAuthClientSecret değerini kullanıcının Gradle yapılandırmasına veya EPIC_CLIENT_SECRET ortam değişkenine; iOS için yerel ios/EpicLibraryIOS/Secrets.xcconfig dosyasına koy. Bu değerleri Git'e ekleme. Derlenmiş mobil paketlerde uygulama istemci değerleri çıkarılabilir; kullanıcı parolası değildir ve gizli sunucu anahtarı gibi korunamaz.
+Android ve iOS uygulamaları Epic'in istemci sırrını içermez. `worker/` içindeki Cloudflare Worker sırrı sunucu tarafında saklar ve Epic'in token uç noktasına yalnızca `authorization_code` ile `refresh_token` isteklerini iletir. Uygulamaya yalnızca token yanıtı döner; istek gövdeleri ve tokenlar kaydedilmez.
+
+> Eski herkese açık depoda kullanılan Epic OAuth sırrını yeniden kullanma. Epic Developer Portal'da aynı OAuth istemcisi için sırrı yenile ve eski sırrı iptal et. Eski depoyu silmek, daha önce kopyalanmış Git geçmişini geri alamaz. Uygulamadaki istemci kimliği herkese açık olup kodda varsayılan olarak tanımlıdır.
+
+1. Epic Developer Portal'da uygulamanın OAuth istemci ayarını açıp istemci sırrını yenile. Yeni sırrı panoya kopyala; bunu sohbete, GitHub'a veya kaynak koda gönderme.
+2. Cloudflare'da **Workers & Pages → Create application → Connect to Git** yoluyla `Punch1nello/EpicLibrary` deposunu bağla. Worker projesi için kök dizini `worker`, dağıtım komutunu `npx wrangler deploy` olarak ayarla.
+3. Worker dağıtıldıktan sonra **Settings → Variables and Secrets** bölümünde `EPIC_CLIENT_SECRET` adında **Secret** ekle. Değeri yalnızca bu Cloudflare alanına yapıştırıp **Deploy** düğmesine bas. `EPIC_CLIENT_ID` Worker yapılandırmasında herkese açık olarak tanımlıdır.
+4. Worker adresinin sonuna `/health` ekleyip `{"status":"ok"}` yanıtını doğrula. Uygulama token adresi aynı Worker adresinin sonuna `/v1/token` eklenerek oluşur.
+5. GitHub'da **EpicLibrary → Settings → Secrets and variables → Actions → Variables** bölümünde yalnızca `EPIC_TOKEN_PROXY_URL` değişkenini oluştur. Değer, Worker'ın `/v1/token` ile biten HTTPS adresidir. Epic sırrı GitHub'a eklenmez.
+6. **Actions → Build Android APK → Run workflow** yolundan `main` dalında çalıştır. Başarılı işlem, APK'yı ve güncel kaynak arşivini Android v1.0 sürümüne ekler.
+
+Cloudflare, secret değerini Worker ortamında saklar; bu değer uygulama paketine veya kaynak koda girmez. `.dev.vars` yalnızca yerel Worker geliştirmesi içindir ve Git tarafından yok sayılır.
+
+## Android imza anahtarı
+
+İlk deneme APK'sı GitHub Actions'ın debug imzasıyla oluşturulur. Debug anahtarını Actions her çalıştırmada yeniden üretir; bu nedenle sonraki APK'lar mevcut kurulumun üzerine güncellenmeyebilir. Kalıcı güncelleme dağıtımı için tek bir release imza anahtarı gerekir. Anahtarı güvenli bir yerde yedekle ve GitHub Actions secret'larında sakla; kaynak depoya ekleme.
+
+## iOS derleme ayarları
+
+iOS da aynı Worker uç noktasını kullanır. Mac'te `ios/EpicLibraryIOS/Local.xcconfig` dosyasını oluşturup dağıtılmış Worker'ın `/v1/token` adresini `EPIC_TOKEN_PROXY_URL` olarak ekle. İstemci kimliği yapılandırmada hazırdır. Bu dosya `.gitignore` içindedir. Xcode projesinin içine istemci sırrı ekleme.
