@@ -17,14 +17,14 @@ jobs:
           ref: ${{ github.event.ref }}
 
       - name: Set up Java for Android release
-        if: startsWith(github.event.ref, 'release/android-v') && vars.EPIC_TOKEN_PROXY_URL != ''
+        if: startsWith(github.event.ref, 'release/android-v')
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "25"
 
       - name: Set up Android SDK for Android release
-        if: startsWith(github.event.ref, 'release/android-v') && vars.EPIC_TOKEN_PROXY_URL != ''
+        if: startsWith(github.event.ref, 'release/android-v')
         uses: android-actions/setup-android@v4
 
       - name: Package and publish platform source
@@ -46,7 +46,7 @@ jobs:
               cat > "$notes_file" <<EOF
           EpicLibrary Android v${version} kaynak sürümü.
 
-          Bu sürüm, Android uygulamasının temiz kaynak kodu arşivini içerir. Token vekil sunucusu dağıtılıp Worker adresi Actions değişkenlerine girildiyse Actions ayrıca APK'yı oluşturup bu sürüme ekler.
+          Bu sürüm, Android uygulamasının temiz kaynak kodu arşivini içerir. Token vekil sunucusu dağıtılıp Worker adresi gradle.properties dosyasına eklendiyse Actions ayrıca APK'yı oluşturup bu sürüme ekler.
           EOF
               ;;
             ios-v*)
@@ -73,21 +73,28 @@ jobs:
             --notes-file "$notes_file"
 
       - name: Build Android APK through the token proxy
-        if: startsWith(github.event.ref, 'release/android-v') && vars.EPIC_TOKEN_PROXY_URL != ''
-        env:
-          EPIC_TOKEN_PROXY_URL: ${{ vars.EPIC_TOKEN_PROXY_URL }}
+        if: startsWith(github.event.ref, 'release/android-v')
         run: |
           set -euo pipefail
+          proxy_url="$(sed -n 's/^epicTokenProxyUrl=//p' gradle.properties | tail -n 1)"
+          if [[ -z "${proxy_url:-}" ]]; then
+            echo "Worker URL is not configured yet; publishing the source archive only."
+            exit 0
+          fi
           chmod +x ./gradlew
-          ./gradlew --no-daemon -PepicTokenProxyUrl="$EPIC_TOKEN_PROXY_URL" assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
       - name: Add APK and update manifest
-        if: startsWith(github.event.ref, 'release/android-v') && vars.EPIC_TOKEN_PROXY_URL != ''
+        if: startsWith(github.event.ref, 'release/android-v')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.ref }}
         run: |
           set -euo pipefail
+          if [[ ! -f app/build/outputs/apk/debug/app-debug.apk ]]; then
+            echo "No APK was built; the Android source archive was still published."
+            exit 0
+          fi
           tag="${RELEASE_TAG#release/}"
           version="${tag#android-v}"
           asset="EpicLibrary-Android-v${version}.apk"
