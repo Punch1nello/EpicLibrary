@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="1000" viewBox="0 0 860 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Temsili EpicLibrary ayarlar ekranı</title>
+  <desc id="desc">Örnek hesap adı, dil ve tema seçimleri ile GitHub sürüm kontrolü; kişisel bilgiler içermez.</desc>
+  <rect width="860" height="1000" rx="38" fill="#101017"/>
+  <text x="56" y="92" fill="#fff" font-family="Arial,sans-serif" font-size="44" font-weight="700">Ayarlar</text>
+  <text x="56" y="132" fill="#aaa8ba" font-family="Arial,sans-serif" font-size="22">Görünümü ve uygulama sürümünü yönet</text>
+  <rect x="40" y="180" width="780" height="158" rx="24" fill="#191923"/>
+  <text x="70" y="224" fill="#a9a6b7" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">BAĞLI HESAP</text>
+  <circle cx="104" cy="278" r="28" fill="#514265"/><text x="104" y="287" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20" font-weight="700">Ö</text>
+  <text x="150" y="272" fill="#fff" font-family="Arial,sans-serif" font-size="21" font-weight="700">Örnek Hesap</text>
+  <text x="150" y="302" fill="#aaa8ba" font-family="Arial,sans-serif" font-size="16">Epic oturumu cihazda saklanır</text>
+  <rect x="40" y="366" width="780" height="236" rx="24" fill="#191923"/>
+  <text x="70" y="412" fill="#a9a6b7" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">GÖRÜNÜM</text>
+  <text x="72" y="468" fill="#d8d5e1" font-family="Arial,sans-serif" font-size="20">Dil</text><text x="780" y="468" text-anchor="end" fill="#b6a2ff" font-family="Arial,sans-serif" font-size="20">Türkçe  ›</text>
+  <path d="M68 490h724" stroke="#302e39" stroke-width="2"/>
+  <text x="72" y="540" fill="#d8d5e1" font-family="Arial,sans-serif" font-size="20">Tema</text><text x="780" y="540" text-anchor="end" fill="#b6a2ff" font-family="Arial,sans-serif" font-size="20">Sistem  ›</text>
+  <rect x="40" y="630" width="780" height="180" rx="24" fill="#191923"/>
+  <text x="70" y="678" fill="#a9a6b7" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">GÜNCELLEMELER</text>
+  <rect x="68" y="700" width="724" height="56" rx="14" fill="#745be2"/>
+  <text x="430" y="735" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">GitHub sürümlerini kontrol et</text>
+  <text x="70" y="785" fill="#aaa8ba" font-family="Arial,sans-serif" font-size="15">Yeni sürüm olduğunda GitHub Releases sayfasını gösterir.</text>
+  <rect x="0" y="824" width="860" height="176" rx="30" fill="#292938"/>
+  <g fill="#aaa9b8" font-family="Arial,sans-serif" font-size="17" text-anchor="middle"><text x="170" y="916">▣</text><text x="430" y="916">▤</text><text x="690" y="916">◎</text><text x="170" y="952">Mağaza</text><text x="430" y="952">Kütüphane</text><text x="690" y="952" fill="#80d9c8">Ayarlar</text></g>
+</svg>

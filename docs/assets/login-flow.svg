@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">EpicLibrary hesap bağlama akışı</title>
+  <desc id="desc">Örnek arayüzlerle üç adım: Epic giriş sayfasını aç, Epic'te oturum aç, tek kullanımlık kodu uygulamaya gir.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#171622"/><stop offset="1" stop-color="#25213a"/></linearGradient></defs>
+  <rect width="1200" height="560" rx="34" fill="url(#bg)"/>
+  <text x="54" y="70" fill="#fff" font-family="Arial,sans-serif" font-size="32" font-weight="700">Epic hesabını bağlama</text>
+  <text x="54" y="108" fill="#b9b7c7" font-family="Arial,sans-serif" font-size="18">Parolan Epic'in kendi giriş ekranında kalır; uygulama yalnızca tek kullanımlık kodu alır.</text>
+  <!-- Step 1 -->
+  <g transform="translate(54 150)">
+    <rect width="324" height="348" rx="28" fill="#101018" stroke="#51476f" stroke-width="2"/>
+    <rect x="12" y="12" width="300" height="324" rx="20" fill="#171720"/>
+    <circle cx="162" cy="58" r="25" fill="#6d55d8"/><path d="M150 59h24m-12-12v24" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <text x="162" y="112" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="22" font-weight="700">Epic hesabını bağla</text>
+    <text x="162" y="148" text-anchor="middle" fill="#aaa8b8" font-family="Arial,sans-serif" font-size="15">Epic girişini güvenli sayfada aç.</text>
+    <rect x="42" y="188" width="240" height="52" rx="14" fill="#745be2"/>
+    <text x="162" y="221" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">Epic girişini aç</text>
+    <text x="162" y="278" text-anchor="middle" fill="#8d8a9c" font-family="Arial,sans-serif" font-size="14">Parolan uygulamaya girilmez.</text>
+    <circle cx="34" cy="-1" r="20" fill="#80d9c8"/><text x="34" y="6" text-anchor="middle" fill="#111" font-family="Arial,sans-serif" font-size="18" font-weight="700">1</text>
+    <text x="162" y="394" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Uygulamadan Epic'e geç</text>
+  </g>
+  <path d="M403 324h34m-12-12 12 12-12 12" fill="none" stroke="#a994ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Step 2 -->
+  <g transform="translate(438 150)">
+    <rect width="324" height="348" rx="28" fill="#101018" stroke="#51476f" stroke-width="2"/>
+    <rect x="12" y="12" width="300" height="324" rx="20" fill="#fff"/>
+    <text x="162" y="62" text-anchor="middle" fill="#20202a" font-family="Arial,sans-serif" font-size="22" font-weight="700">Epic Games</text>
+    <text x="162" y="105" text-anchor="middle" fill="#333" font-family="Arial,sans-serif" font-size="18" font-weight="700">Giriş yap</text>
+    <rect x="42" y="132" width="240" height="42" rx="8" fill="#f4f4f7" stroke="#d6d5dd"/>
+    <text x="58" y="158" fill="#777" font-family="Arial,sans-serif" font-size="14">E-posta adresi</text>
+    <rect x="42" y="186" width="240" height="42" rx="8" fill="#f4f4f7" stroke="#d6d5dd"/>
+    <text x="58" y="212" fill="#777" font-family="Arial,sans-serif" font-size="14">Parola</text>
+    <rect x="42" y="242" width="240" height="44" rx="8" fill="#222"/>
+    <text x="162" y="270" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="15" font-weight="700">Giriş yap</text>
+    <circle cx="34" cy="-1" r="20" fill="#80d9c8"/><text x="34" y="6" text-anchor="middle" fill="#111" font-family="Arial,sans-serif" font-size="18" font-weight="700">2</text>
+    <text x="162" y="394" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Epic'te giriş ve izni tamamla</text>
+  </g>
+  <path d="M787 324h34m-12-12 12 12-12 12" fill="none" stroke="#a994ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Step 3 -->
+  <g transform="translate(822 150)">
+    <rect width="324" height="348" rx="28" fill="#101018" stroke="#51476f" stroke-width="2"/>
+    <rect x="12" y="12" width="300" height="324" rx="20" fill="#171720"/>
+    <circle cx="162" cy="58" r="25" fill="#6d55d8"/><path d="M151 58h22m-16-7 16 7-16 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="162" y="111" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20" font-weight="700">Kodu uygulamaya gir</text>
+    <rect x="38" y="145" width="248" height="54" rx="12" fill="#101018" stroke="#686477" stroke-width="2"/>
+    <text x="162" y="178" text-anchor="middle" fill="#bbb8cc" font-family="Arial,sans-serif" font-size="16" letter-spacing="3">ÖRNEK KOD</text>
+    <rect x="42" y="216" width="240" height="48" rx="13" fill="#745be2"/>
+    <text x="162" y="246" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="16" font-weight="700">Hesabı bağla</text>
+    <text x="162" y="296" text-anchor="middle" fill="#8d8a9c" font-family="Arial,sans-serif" font-size="13">Örnek kod yalnızca görsel içindir.</text>
+    <circle cx="34" cy="-1" r="20" fill="#80d9c8"/><text x="34" y="6" text-anchor="middle" fill="#111" font-family="Arial,sans-serif" font-size="18" font-weight="700">3</text>
+    <text x="162" y="394" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Kodu yapıştır ve bağlan</text>
+  </g>
+</svg>
