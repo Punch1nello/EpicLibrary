@@ -27,16 +27,15 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Build installable APK
-        env:
-          EPIC_TOKEN_PROXY_URL: ${{ vars.EPIC_TOKEN_PROXY_URL }}
         run: |
           set -euo pipefail
-          if [[ -z "${EPIC_TOKEN_PROXY_URL:-}" ]]; then
-            echo "::error::Configure EPIC_TOKEN_PROXY_URL in repository Actions variables first."
+          proxy_url="$(sed -n 's/^epicTokenProxyUrl=//p' gradle.properties | tail -n 1)"
+          if [[ -z "${proxy_url:-}" ]]; then
+            echo "::error::Set epicTokenProxyUrl in gradle.properties to the deployed Worker /v1/token URL."
             exit 1
           fi
           chmod +x ./gradlew
-          ./gradlew --no-daemon -PepicTokenProxyUrl="$EPIC_TOKEN_PROXY_URL" assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
       - name: Refresh the Android source archive
         run: |
