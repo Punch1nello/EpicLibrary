@@ -16,6 +16,17 @@ jobs:
         with:
           ref: ${{ github.event.ref }}
 
+      - name: Set up Java for Android release
+        if: startsWith(github.event.ref, 'release/android-v') && vars.EPIC_TOKEN_PROXY_URL != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Android SDK for Android release
+        if: startsWith(github.event.ref, 'release/android-v') && vars.EPIC_TOKEN_PROXY_URL != ''
+        uses: android-actions/setup-android@v4
+
       - name: Package and publish platform source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,18 +42,18 @@ jobs:
               version="${tag#android-v}"
               archive="EpicLibrary-Android-v${version}-Source.zip"
               title="EpicLibrary Android v${version} — Kaynak kodu"
-              zip -r "$archive" README.md .gitignore app build.gradle.kts settings.gradle.kts gradle.properties gradle gradlew gradlew.bat updates.json .github/workflows/build-apk.yml .github/workflows/update-manifest.yml docs/UPDATE_SERVER_SETUP.md
+              zip -r "$archive" README.md .gitignore app build.gradle.kts settings.gradle.kts gradle.properties gradle gradlew gradlew.bat updates.json worker .github/workflows/build-apk.yml .github/workflows/update-manifest.yml docs/UPDATE_SERVER_SETUP.md
               cat > "$notes_file" <<EOF
           EpicLibrary Android v${version} kaynak sürümü.
 
-          Bu sürüm, Android uygulamasının temiz kaynak kodu arşivini içerir. APK eklenmedi. APK dağıtımı için Epic OAuth Actions sırrı ve sabit imzalama anahtarıyla derleme gerekir.
+          Bu sürüm, Android uygulamasının temiz kaynak kodu arşivini içerir. Token vekil sunucusu dağıtılıp Worker adresi Actions değişkenlerine girildiyse Actions ayrıca APK'yı oluşturup bu sürüme ekler.
           EOF
               ;;
             ios-v*)
               version="${tag#ios-v}"
               archive="EpicLibrary-iOS-v${version}-Source.zip"
               title="EpicLibrary iOS v${version} — Kaynak kodu"
-              zip -r "$archive" README.md .gitignore ios docs/assets
+              zip -r "$archive" README.md .gitignore ios worker docs
               cat > "$notes_file" <<EOF
           EpicLibrary iOS v${version} kaynak sürümü.
 
@@ -60,3 +71,51 @@ jobs:
             --target "$TARGET_COMMIT" \
             --title "$title" \
             --notes-file "$notes_file"
+
+      - name: Build Android APK through the token proxy
+        if: startsWith(github.event.ref, 'release/android-v') && vars.EPIC_TOKEN_PROXY_URL != ''
+        env:
+          EPIC_TOKEN_PROXY_URL: ${{ vars.EPIC_TOKEN_PROXY_URL }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon -PepicTokenProxyUrl="$EPIC_TOKEN_PROXY_URL" assembleDebug
+
+      - name: Add APK and update manifest
+        if: startsWith(github.event.ref, 'release/android-v') && vars.EPIC_TOKEN_PROXY_URL != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.ref }}
+        run: |
+          set -euo pipefail
+          tag="${RELEASE_TAG#release/}"
+          version="${tag#android-v}"
+          asset="EpicLibrary-Android-v${version}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$asset"
+          gh release upload "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --clobber
+
+          apk_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$asset"
+          apk_sha256="$(sha256sum "$asset" | cut -d ' ' -f 1)"
+          python3 - "$RUNNER_TEMP/updates.json" "$apk_url" "$apk_sha256" "$version" <<'PY'
+          import json, pathlib, sys
+          target = pathlib.Path(sys.argv[1])
+          data = json.loads(pathlib.Path("updates.json").read_text())
+          data["versionName"] = sys.argv[4]
+          gradle = pathlib.Path("app/build.gradle.kts").read_text()
+          import re
+          match = re.search(r"versionCode\s*=\s*(\d+)", gradle)
+          if not match:
+              raise SystemExit("Could not read Android versionCode")
+          data["versionCode"] = int(match.group(1))
+          data["apkUrl"] = sys.argv[2]
+          data["sha256"] = sys.argv[3]
+          data["releaseNotes"] = f"EpicLibrary Android {sys.argv[4]}"
+          target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+          PY
+          manifest_sha="$(gh api "repos/$GITHUB_REPOSITORY/contents/updates.json?ref=main" --jq .sha)"
+          manifest_content="$(base64 -w0 "$RUNNER_TEMP/updates.json")"
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/updates.json" \
+            -f message="Publish Android $version APK update manifest" \
+            -f content="$manifest_content" \
+            -f sha="$manifest_sha" \
+            -f branch=main
